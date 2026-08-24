@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nota">
+<meta name="theme-color" content="#12151c">
+<title>Nota</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- NUOVO -->
+  <section class="page" id="page-new" data-page="new">
+    <header class="topbar"><div class="eyebrow">Calendario Apple</div><h1>Nota<span class="dot">.</span></h1></header>
+    <div class="sheet">
+      <div>
+        <label class="lbl" for="note">Promemoria</label>
+        <div class="note-wrap">
+          <textarea id="note" placeholder="Scrivi o detta…" autocomplete="off"></textarea>
+          <button class="mic" id="mic" aria-label="Detta">🎙️</button>
+        </div>
+      </div>
+      <div>
+        <label class="lbl" for="detail">Note <span class="opt">(facoltativo)</span></label>
+        <input type="text" id="detail" placeholder="Dettagli, indirizzo, numero…">
+      </div>
+      <div>
+        <label class="lbl">Quando</label>
+        <div class="row2"><input type="date" id="date"><input type="time" id="time"></div>
+      </div>
+      <div>
+        <label class="lbl">Ripeti</label>
+        <select id="repeat">
+          <option value="none">Mai</option>
+          <option value="daily">Ogni giorno</option>
+          <option value="weekly">Ogni settimana</option>
+          <option value="monthly">Ogni mese</option>
+        </select>
+      </div>
+      <div>
+        <label class="lbl">Lista</label>
+        <div class="lists" id="lists"></div>
+      </div>
+      <div>
+        <label class="lbl">Priorità</label>
+        <div class="tags">
+          <button class="tag on" data-k="urgente">Urgente</button>
+          <button class="tag" data-k="medio">Medio</button>
+          <button class="tag" data-k="calmo">Non urgente</button>
+        </div>
+      </div>
+      <button class="primary" id="save">Salva promemoria</button>
+      <p class="hint" id="hint">Finisce nell'archivio. Da lì puoi anche aggiungerlo al Calendario Apple.</p>
+    </div>
+  </section>
+
+  <!-- ARCHIVIO -->
+  <section class="page hidden" id="page-list" data-page="list">
+    <header class="topbar"><div class="eyebrow">Archivio</div><h1>Da fare<span class="dot">.</span></h1></header>
+    <div class="filters" id="filters">
+      <button class="chip on" data-f="todo">Da fare</button>
+      <button class="chip" data-f="today">Oggi</button>
+      <button class="chip" data-f="week">Settimana</button>
+      <button class="chip" data-f="done">Fatti</button>
+      <button class="chip" data-f="all">Tutti</button>
+    </div>
+    <div class="scroll" id="listWrap"></div>
+  </section>
+
+  <!-- SETTIMANA -->
+  <section class="page hidden" id="page-week" data-page="week">
+    <header class="topbar between">
+      <div><div class="eyebrow">Vista</div><h1>Settimana<span class="dot">.</span></h1></div>
+      <div class="nav"><button class="navbtn" id="weekPrev">‹</button><button class="navbtn small" id="weekToday">Oggi</button><button class="navbtn" id="weekNext">›</button></div>
+    </header>
+    <div class="rangelabel" id="weekLabel"></div>
+    <div class="scroll" id="weekWrap"></div>
+  </section>
+
+  <!-- MESE -->
+  <section class="page hidden" id="page-month" data-page="month">
+    <header class="topbar between">
+      <div><div class="eyebrow">Vista</div><h1>Mese<span class="dot">.</span></h1></div>
+      <div class="nav"><button class="navbtn" id="monthPrev">‹</button><button class="navbtn small" id="monthToday">Oggi</button><button class="navbtn" id="monthNext">›</button></div>
+    </header>
+    <div class="rangelabel" id="monthLabel"></div>
+    <div class="scroll">
+      <div class="dow"><span>L</span><span>M</span><span>M</span><span>G</span><span>V</span><span>S</span><span>D</span></div>
+      <div class="monthgrid" id="monthGrid"></div>
+      <div class="daydetail" id="dayDetail"></div>
+    </div>
+  </section>
+
+  <!-- IMPOSTAZIONI -->
+  <section class="page hidden" id="page-more" data-page="more">
+    <header class="topbar"><div class="eyebrow">Impostazioni</div><h1>Altro<span class="dot">.</span></h1></header>
+    <div class="scroll">
+      <div class="settingcard">
+        <div class="settingtxt"><b>Notifiche</b><span id="pushState">Ricevi un avviso all'orario del promemoria.</span></div>
+        <button class="mini" id="pushBtn">Attiva</button>
+      </div>
+      <div class="settingcard">
+        <div class="settingtxt"><b>Backup</b><span>Scarica tutti i promemoria in un file.</span></div>
+        <button class="mini" id="exportBtn">Esporta</button>
+      </div>
+      <div class="settingcard">
+        <div class="settingtxt"><b>Ripristina</b><span>Importa da un file di backup.</span></div>
+        <button class="mini" id="importBtn">Importa</button>
+        <input type="file" id="importFile" accept="application/json" hidden>
+      </div>
+    </div>
+  </section>
+
+  <nav class="tabbar">
+    <button class="tab" data-go="new"><span class="ic">＋</span>Nuovo</button>
+    <button class="tab on" data-go="list"><span class="ic">✓</span>Archivio</button>
+    <button class="tab" data-go="week"><span class="ic">▦</span>Settimana</button>
+    <button class="tab" data-go="month"><span class="ic">▤</span>Mese</button>
+    <button class="tab" data-go="more"><span class="ic">⋯</span>Altro</button>
+  </nav>
+</div>
+
+<!-- MODALE MODIFICA -->
+<div class="modal hidden" id="editModal">
+  <div class="modalcard">
+    <h2>Modifica</h2>
+    <label class="lbl">Promemoria</label>
+    <textarea id="eNote" class="etext"></textarea>
+    <label class="lbl">Note</label>
+    <input type="text" id="eDetail">
+    <label class="lbl">Quando</label>
+    <div class="row2"><input type="date" id="eDate"><input type="time" id="eTime"></div>
+    <div class="quickrow">
+      <button class="mini" data-snooze="1h">+1 ora</button>
+      <button class="mini" data-snooze="tom">Domani</button>
+      <button class="mini" data-snooze="week">+1 sett.</button>
+    </div>
+    <label class="lbl">Ripeti</label>
+    <select id="eRepeat">
+      <option value="none">Mai</option><option value="daily">Ogni giorno</option>
+      <option value="weekly">Ogni settimana</option><option value="monthly">Ogni mese</option>
+    </select>
+    <label class="lbl">Priorità</label>
+    <div class="tags" id="ePriority">
+      <button class="tag" data-k="urgente">Urgente</button>
+      <button class="tag" data-k="medio">Medio</button>
+      <button class="tag" data-k="calmo">Non urgente</button>
+    </div>
+    <div class="modalbtns">
+      <button class="mini" id="eCancel">Annulla</button>
+      <button class="primary small" id="eSave">Salva</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

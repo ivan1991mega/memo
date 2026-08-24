@@ -1,0 +1,16 @@
+{
+  "name": "nota",
+  "version": "2.0.0",
+  "description": "Promemoria con archivio, ricorrenza, notifiche push, viste settimana/mese",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --experimental-sqlite server.js",
+    "genkeys": "node -e \"import('web-push').then(w=>{const k=w.default.generateVAPIDKeys();console.log('VAPID_PUBLIC='+k.publicKey);console.log('VAPID_PRIVATE='+k.privateKey)})\""
+  },
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "express": "^4.19.2",
+    "web-push": "^3.6.7"
+  }
+}
